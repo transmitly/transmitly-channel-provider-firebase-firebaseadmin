@@ -29,6 +29,7 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 				CommunicationsStatus.Success(FirebaseConstant.Id, "Delivered") :
 				CommunicationsStatus.ServerError(FirebaseConstant.Id, "Failed", 0, response.Exception.ToString());
 			ResourceId = response.MessageId;
+			Exception = response.Exception;
 		}
 
 		public string? ResourceId { get; }
