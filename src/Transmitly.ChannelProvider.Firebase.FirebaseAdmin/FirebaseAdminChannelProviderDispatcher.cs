@@ -80,7 +80,8 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 				return hostApp;
 
 			// Keyed by credential as well as name, so a rotated credential gets a new app and providers with different credentials never share one.
-			var key = (options.AppName, FirebaseOptionsConverter.Fingerprint(options), options.Credential?.Stream);
+			// A seekable stream is fingerprinted by its content; only a stream that can't be re-read is keyed by instance.
+			var key = (options.AppName, FirebaseOptionsConverter.Fingerprint(options), options.Credential?.Stream is { CanSeek: false } stream ? stream : null);
 			var app = _apps.GetOrAdd(key, k => new Lazy<FirebaseApp>(() =>
 				FirebaseApp.Create(FirebaseOptionsConverter.FromFirebaseOptions(options), $"{k.AppName}#{Interlocked.Increment(ref _appCount)}")));
 			try

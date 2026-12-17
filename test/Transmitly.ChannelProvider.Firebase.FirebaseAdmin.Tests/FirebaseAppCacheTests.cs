@@ -64,6 +64,21 @@ public sealed class FirebaseAppCacheTests
 	}
 
 	[TestMethod]
+	public void EqualCredentialsFromNewStreams_ShareOneApp()
+	{
+		// A host that builds a client per scope (or per request) opens a new stream each time; that must not create an app each time.
+		var json = "{\"type\":\"authorized_user\",\"client_id\":\"id\",\"client_secret\":\"secret\",\"refresh_token\":\"refresh\"}";
+		var options = Options();
+		FirebaseApp Build()
+		{
+			options.Credential = FirebaseCredential.FromStream(new MemoryStream(Encoding.UTF8.GetBytes(json)), FirebaseCredentialType.AuthorizedUser);
+			return FirebaseAdminChannelProviderDispatcher.GetApp(options);
+		}
+
+		Assert.AreSame(Build(), Build());
+	}
+
+	[TestMethod]
 	public void DeleteApps_DeletesTheAppsForThatName()
 	{
 		var options = Options();

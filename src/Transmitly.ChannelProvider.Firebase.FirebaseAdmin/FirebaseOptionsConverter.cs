@@ -41,14 +41,16 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 		public static string Fingerprint(FirebaseOptions options)
 		{
 			var credential = options.Credential;
-			// Same order as CreateCredential. A key file is read each time so a replaced file is picked up;
-			// a stream can't be read twice, so the dispatcher keys on the stream itself instead.
+			// Same order as CreateCredential. A key file is read each time so a replaced file is picked up.
+			// A seekable stream is read (and rewound) so equal credentials from new streams share an app;
+			// any other stream can't be read twice, so the dispatcher keys on the stream itself instead.
 			var source =
 				credential == null ? "none" :
 				credential.IsDefault ? "default" :
 				credential.IsAccessToken ? "token:" + credential.AccessToken :
 				credential.IsJson ? $"json:{credential.Type}:{credential.Json}" :
 				credential.IsFilePath ? $"file:{credential.Type}:{File.ReadAllText(credential.FilePath!)}" :
+				credential.Stream!.CanSeek ? $"stream:{credential.Type}:{ReadStream(credential.Stream)}" :
 				"stream";
 
 			var data = Encoding.UTF8.GetBytes(source + "\n" + options.ProjectId + "\n" + options.ServiceAccountId);
@@ -79,13 +81,23 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 			else if (firebaseCredential.IsStream)
 			{
 				// The typed FromStream isn't public, so load the stream's JSON; the caller's stream stays open.
-				using var reader = new StreamReader(firebaseCredential.Stream!, Encoding.UTF8, true, 1024, leaveOpen: true);
-				credential = CredentialFactory.FromJson(reader.ReadToEnd(), TypeName(firebaseCredential.Type));
+				credential = CredentialFactory.FromJson(ReadStream(firebaseCredential.Stream!), TypeName(firebaseCredential.Type));
 			}
 			else
 				throw new NotSupportedException("No suitable credential method was found to generate a google credential.");
 
 			return credential;
+		}
+
+		private static string ReadStream(Stream stream)
+		{
+			if (stream.CanSeek)
+				stream.Position = 0;
+			using var reader = new StreamReader(stream, Encoding.UTF8, true, 1024, leaveOpen: true);
+			var content = reader.ReadToEnd();
+			if (stream.CanSeek)
+				stream.Position = 0;
+			return content;
 		}
 
 		private static string TypeName(FirebaseCredentialType type) => type switch
