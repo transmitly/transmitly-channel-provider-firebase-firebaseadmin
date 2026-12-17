@@ -49,7 +49,7 @@ public sealed class FirebaseDispatchResultTests
 		Assert.AreSame(response.Exception, result.Exception);
 		Assert.AreEqual(MessagingErrorCode.Unregistered, response.Exception.MessagingErrorCode);
 		Assert.AreEqual(HttpStatusCode.NotFound, response.Exception.HttpResponse.StatusCode);
-		Assert.AreEqual(response.Exception.ToString(), result.Status.Detail);
+		Assert.AreEqual("Requested entity was not found.", result.Status.Detail);
 		Assert.IsTrue(result.Status.IsFailure());
 	}
 

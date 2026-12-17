@@ -27,7 +27,7 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 		{
 			Status = response.IsSuccess ?
 				CommunicationsStatus.Success(FirebaseConstant.Id, "Delivered") :
-				CommunicationsStatus.ServerError(FirebaseConstant.Id, "Failed", 0, response.Exception.ToString());
+				CommunicationsStatus.ServerError(FirebaseConstant.Id, "Failed", 0, response.Exception.Message);
 			ResourceId = response.MessageId;
 			Exception = response.Exception;
 		}
@@ -44,6 +44,6 @@ namespace Transmitly.ChannelProvider.Firebase.FirebaseAdmin
 
 		public string? PipelineIntent { get; }
 
-		public Exception? Exception { get; set; }
+		public Exception? Exception { get; }
 	}
 }
